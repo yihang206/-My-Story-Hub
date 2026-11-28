@@ -92,7 +92,7 @@ export async function studio(ctx, workId, sectionId) {
         };
         el.querySelector("#preview-draft").onclick = () =>
           ctx.dialog(
-            `<article class="preview-text"><p class="eyebrow">草稿预览 · 未发布</p><h2 class="preview-chapter-title">${e(chapter.title)}</h2>${sectionHeading({ title: title.value, subtitle: subtitle.value }, chapter.title)}${textMarkup(content.value)}</article>`,
+            `<article class="preview-text"><p class="eyebrow">草稿预览 · 未发布</p><h2 class="preview-chapter-title">${e(chapter.title)}</h2>${sectionHeading({ title: title.value, subtitle: subtitle.value }, chapter.title)}${textMarkup(content.value, "preview-" + section.id)}</article>`,
           );
         el.querySelector("#revisions").onclick = ctx.action(async () => {
           const revisions = await ctx.data.revisions(section.id);

@@ -19,6 +19,7 @@ import { studio } from "./pages/studio.js";
 import { history } from "./pages/history.js";
 import { insights } from "./pages/insights.js";
 import { settings } from "./pages/settings.js";
+import { mountFootnotes, closeFootnotes } from "./components/footnotes.js";
 import "./styles/app.css";
 
 const loginPreferences = browserLoginPreferences(
@@ -135,6 +136,7 @@ const ctx = {
     };
   },
 };
+mountFootnotes();
 document.querySelector("#dialog-close").onclick = () =>
   document.querySelector("#dialog").close();
 
@@ -200,6 +202,7 @@ async function initialize(user) {
   }
 }
 async function clearSession() {
+  closeFootnotes();
   authGeneration++;
   latest.cancel();
   const dispose = cleanup;
@@ -246,6 +249,7 @@ async function navigate(route, replace = false) {
   await renderRoute();
 }
 async function renderRoute() {
+  closeFootnotes();
   if (!session.user || !document.querySelector("#shell")) return;
   const valid = latest.begin();
   const route = location.hash.replace(/^#\/?/, "") || "home";

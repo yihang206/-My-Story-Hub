@@ -29,16 +29,16 @@ export async function reader(ctx, id, targetSection) {
   const saved = progress[0];
   if (!published.length)
     throw Error("本章暂无已发布正文，请在创作管理中预览草稿");
-  const paragraphs = (content) => {
+  const paragraphs = (content, sectionId) => {
     let index = 0;
-    return textMarkup(content).replace(
+    return textMarkup(content, sectionId).replace(
       /<p>/g,
       () => `<p data-paragraph="${index++}">`,
     );
   };
   const notes = await notesPanel(ctx, published);
   return {
-    html: `<div class="reader-page"><header class="reader-toolbar"><button data-route="directory/${uid(volume.work_id)}">返回目录</button><span>${e(partLabel)}</span><button id="toggle-toc" aria-expanded="false">章节目录</button><button id="reading-preferences">阅读设置</button></header><aside id="reader-toc" hidden><h2>章节目录</h2>${chapters.map((c) => `<button data-route="reader/${uid(c.id)}" ${c.id === id ? 'aria-current="page"' : ""}>${e(c.title)}</button>`).join("")}</aside><article class="reader-content"><p class="eyebrow">${e(partLabel)}</p><h1>${e(chapter.title)}</h1>${!config.verifiedRpc ? '<p class="notice">阅读同步尚待后端函数核验，本次位置与时长不会写入服务器。</p>' : ""}${published.map((s) => `<section data-section="${e(s.id)}">${sectionHeading(s, chapter.title)}${paragraphs(s.content)}</section>`).join("")}<div class="actions reader-next">${index > 0 ? `<button data-route="reader/${uid(chapters[index - 1].id)}">上一章</button>` : ""}<button data-route="directory/${uid(volume.work_id)}">返回目录</button>${index >= 0 && index < chapters.length - 1 ? `<button data-route="reader/${uid(chapters[index + 1].id)}">下一章</button>` : ""}</div>${notes.html}</article><footer class="reader-bottom"><span id="reader-percent">本章进度 0%</span><progress id="reader-progress" max="100" value="0" aria-label="本章阅读进度"></progress><button id="mark-finished" ${config.verifiedRpc && !ctx.session.preview ? "" : "disabled"}>标记读完</button><span id="sync-status" role="status"></span></footer></div>`,
+    html: `<div class="reader-page"><header class="reader-toolbar"><button data-route="directory/${uid(volume.work_id)}">返回目录</button><span>${e(partLabel)}</span><button id="toggle-toc" aria-expanded="false">章节目录</button><button id="reading-preferences">阅读设置</button></header><aside id="reader-toc" hidden><h2>章节目录</h2>${chapters.map((c) => `<button data-route="reader/${uid(c.id)}" ${c.id === id ? 'aria-current="page"' : ""}>${e(c.title)}</button>`).join("")}</aside><article class="reader-content"><p class="eyebrow">${e(partLabel)}</p><h1>${e(chapter.title)}</h1>${!config.verifiedRpc ? '<p class="notice">阅读同步尚待后端函数核验，本次位置与时长不会写入服务器。</p>' : ""}${published.map((s) => `<section data-section="${e(s.id)}">${sectionHeading(s, chapter.title)}${paragraphs(s.content, s.id)}</section>`).join("")}<div class="actions reader-next">${index > 0 ? `<button data-route="reader/${uid(chapters[index - 1].id)}">上一章</button>` : ""}<button data-route="directory/${uid(volume.work_id)}">返回目录</button>${index >= 0 && index < chapters.length - 1 ? `<button data-route="reader/${uid(chapters[index + 1].id)}">下一章</button>` : ""}</div>${notes.html}</article><footer class="reader-bottom"><span id="reader-percent">本章进度 0%</span><progress id="reader-progress" max="100" value="0" aria-label="本章阅读进度"></progress><button id="mark-finished" ${config.verifiedRpc && !ctx.session.preview ? "" : "disabled"}>标记读完</button><span id="sync-status" role="status"></span></footer></div>`,
     mount(el) {
       ctx.applyPreferences();
       notes.mount(el);

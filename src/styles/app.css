@@ -526,6 +526,80 @@ dialog::backdrop {
   opacity: 0.35;
   margin: 3em auto;
 }
+.footnote-marker {
+  font-size: 0.7em;
+  line-height: 0;
+  vertical-align: super;
+}
+.footnote-reference {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.author-footnotes {
+  border-top: 1px solid currentColor;
+  margin-top: 3em;
+  padding-top: 1em;
+  font-size: 0.8em;
+  line-height: 1.8;
+  opacity: 0.9;
+}
+.author-footnotes h3 {
+  font-size: 1em;
+  margin: 0 0 1em;
+}
+.author-footnotes ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.author-footnotes li {
+  margin: 1em 0;
+  scroll-margin-top: 90px;
+}
+.footnote-number {
+  float: left;
+  margin-right: 0.6em;
+}
+.author-footnotes .footnote-text,
+.footnote-dialog .footnote-text {
+  text-indent: 0;
+  margin: 0 0 0.6em;
+  overflow-wrap: anywhere;
+}
+.footnote-return {
+  font-size: 1em;
+  min-height: 36px;
+  margin-top: 0.3em;
+  padding: 4px 10px;
+  color: inherit;
+}
+.footnote-dialog {
+  width: min(560px, 92vw);
+  color: var(--reader-ink, var(--ink));
+  background: var(--reader-paper, #fbf2e8);
+  font-size: 18px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.footnote-dialog h2 {
+  font-size: 20px;
+}
+.footnote-dialog-close {
+  float: right;
+  font-size: 16px;
+  min-height: 44px;
+}
+.footnote-dialog .footnote-body {
+  clear: both;
+}
 .preview-chapter-title {
   text-align: center;
 }
