@@ -1,6 +1,9 @@
-import { chapterLabel } from "../core/story-structure.js";
+import {
+  recentRows,
+  mountRecentUpdates,
+} from "../components/recent-updates.js";
 import { resumeReading } from "../components/resume-reading.js";
-import { escapeHtml as e, date, uid } from "../core/utils.js";
+import { escapeHtml as e, uid } from "../core/utils.js";
 import { icon } from "../components/shell.js";
 export function book(work, cover) {
   return work
@@ -12,13 +15,14 @@ const heading = (title, en, name) =>
 export async function collection(ctx, view) {
   const [works, recent] = await Promise.all([
     ctx.data.works(),
-    view === "home" ? ctx.data.recent() : Promise.resolve([]),
+    view === "home" ? ctx.data.recent().catch(() => null) : Promise.resolve([]),
   ]);
   const resume = view === "home" ? await resumeReading(ctx, works) : "";
   const featured = works[0];
   const cover = featured ? await ctx.cover(featured) : null;
   const admin = ctx.isAdmin();
   return {
-    html: `<section class="art-hero"><h2>${view === "home" ? "让故事，<br>以另一种方式延续。" : "把世界，<br>收藏进故事里。"}</h2><p>${view === "home" ? "Turn the stories from games<br>into novels worth reading." : "Every book holds a world<br>waiting to unfold."}</p></section>${resume}<section class="art-collection">${heading("作品书架", "The Bookshelf", "book")}<div class="art-books ${admin ? "" : "reader-books"}">${book(featured, cover)}${admin ? '<button class="art-add" data-action="new-work"><span>＋</span>新增作品</button>' : ""}</div>${view === "home" ? '<button class="all-works" data-route="library">全部作品 →</button>' : ""}</section><section class="art-recent">${heading(view === "home" ? "最近更新" : "全部作品", view === "home" ? "Recent Updates" : "All Works", view === "home" ? "feather" : "book")}<ul class="art-updates">${view === "home" ? (recent.length ? recent.map((c, i) => `<li><button class="art-update" data-route="reader/${uid(c.id)}"><span class="art-update-number">${String(i + 1).padStart(2, "0")}</span><span class="art-update-title" title="${e(c.title)}">《${e(c.volumes?.works?.title)}》 ${e(chapterLabel(c))}</span><time class="art-update-date">${date(c.published_at)}</time></button></li>`).join("") : '<li class="art-empty">故事尚未开始。</li>') : works.map((w, i) => `<li><button class="art-update" data-route="directory/${uid(w.id)}"><span class="art-update-number">${String(i + 1).padStart(2, "0")}</span><span>${e(w.title)}</span><span aria-hidden="true">→</span></button></li>`).join("") || '<li class="art-empty">暂无开放的作品。</li>'}</ul></section>`,
+    html: `<section class="art-hero"><h2>${view === "home" ? "让故事，<br>以另一种方式延续。" : "把世界，<br>收藏进故事里。"}</h2><p>${view === "home" ? "Turn the stories from games<br>into novels worth reading." : "Every book holds a world<br>waiting to unfold."}</p></section>${resume}<section class="art-collection">${heading("作品书架", "The Bookshelf", "book")}<div class="art-books ${admin ? "" : "reader-books"}">${book(featured, cover)}${admin ? '<button class="art-add" data-action="new-work"><span>＋</span>新增作品</button>' : ""}</div>${view === "home" ? '<button class="all-works" data-route="library">全部作品 →</button>' : ""}</section><section class="art-recent">${heading(view === "home" ? "最近更新" : "全部作品", view === "home" ? "Recent Updates" : "All Works", view === "home" ? "feather" : "book")}<ul class="art-updates" ${view === "home" ? "data-recent-updates" : ""}>${view === "home" ? recentRows(recent) : works.map((w, i) => `<li><button class="art-update" data-route="directory/${uid(w.id)}"><span class="art-update-number">${String(i + 1).padStart(2, "0")}</span><span>${e(w.title)}</span><span aria-hidden="true">→</span></button></li>`).join("") || '<li class="art-empty">暂无开放的作品。</li>'}</ul></section>`,
+    mount: view === "home" ? (el) => mountRecentUpdates(ctx, el) : undefined,
   };
 }

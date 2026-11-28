@@ -385,6 +385,32 @@ dialog::backdrop {
   overflow-y: auto;
   scrollbar-width: thin;
 }
+.recent-section-title,
+.recent-section-context {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-section-title {
+  font-size: 1.08em;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.recent-section-context {
+  font-size: max(12px, 0.8em);
+  line-height: 1.25;
+  color: var(--muted);
+}
+@media (min-width: 901px) {
+  #shell [data-recent-updates] {
+    max-height: max(12.2cqw, 120px);
+  }
+  #shell [data-recent-updates] .art-update {
+    padding-top: 0.3cqw;
+    padding-bottom: 0.3cqw;
+  }
+}
 #shell #route-status {
   position: fixed;
   bottom: 20px;

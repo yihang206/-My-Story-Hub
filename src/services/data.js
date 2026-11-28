@@ -71,31 +71,20 @@ export function createData(db, session) {
       );
     },
     async recent() {
-      let ids;
-      if (session.preview) {
-        const works = await ordered("works");
-        const volumes = (
-          await Promise.all(
-            works.map((w) => ordered("volumes", "work_id", w.id)),
+      return check(
+        await db
+          .from("sections")
+          .select(
+            "id,chapter_id,title,updated_at,chapters!inner(id,title,status,volumes!inner(title,entry_type,is_published,works!inner(title,is_published)))",
           )
-        ).flat();
-        ids = (
-          await Promise.all(
-            volumes.map((v) => ordered("chapters", "volume_id", v.id)),
-          )
-        )
-          .flat()
-          .map((c) => c.id);
-        if (!ids.length) return [];
-      }
-      let query = db
-        .from("chapters")
-        .select("*,volumes(title,entry_type,works(title))")
-        .eq("status", "published")
-        .order("published_at", { ascending: false })
-        .limit(3);
-      if (ids) query = query.in("id", ids);
-      return check(await query);
+          .eq("is_published", true)
+          .eq("chapters.status", "published")
+          .eq("chapters.volumes.is_published", true)
+          .eq("chapters.volumes.works.is_published", true)
+          .order("updated_at", { ascending: false })
+          .order("id", { ascending: false })
+          .limit(3),
+      );
     },
     async progress(chapterId) {
       if (session.preview) return [];

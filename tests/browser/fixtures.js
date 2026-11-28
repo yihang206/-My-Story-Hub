@@ -70,6 +70,7 @@ export async function fixture(
       is_published: true,
       section_type: "main",
       sort_order: 10,
+      updated_at: "2026-11-20T00:00:00Z",
     },
   ];
   const tables = {
@@ -190,6 +191,7 @@ export async function fixture(
               is_published: true,
               section_type: payload.new_type,
               sort_order: payload.new_order,
+              updated_at: new Date().toISOString(),
             });
           }
         }
@@ -267,9 +269,50 @@ export async function fixture(
         );
       }
       let rows = tables[table];
+      const recentSections =
+        table === "sections" &&
+        url.searchParams.get("select")?.includes("chapters!inner");
+      if (recentSections)
+        rows = rows.map((s) => {
+          const chapter = tables.chapters.find((c) => c.id === s.chapter_id);
+          const volume = tables.volumes.find(
+            (v) => v.id === chapter?.volume_id,
+          );
+          const work = tables.works.find((w) => w.id === volume?.work_id);
+          return {
+            ...s,
+            chapters: chapter
+              ? {
+                  ...chapter,
+                  volumes: volume ? { ...volume, works: work } : null,
+                }
+              : null,
+          };
+        });
+      const valueAt = (row, key) =>
+        key.split(".").reduce((value, part) => value?.[part], row);
       for (const [key, value] of url.searchParams)
         if (value.startsWith("eq."))
-          rows = rows.filter((r) => String(r[key]) === value.slice(3));
+          rows = rows.filter((r) => String(valueAt(r, key)) === value.slice(3));
+      if (recentSections) {
+        const order = (url.searchParams.get("order") || "")
+          .split(",")
+          .filter(Boolean);
+        rows = [...rows].sort((a, b) => {
+          for (const spec of order) {
+            const [key, direction] = spec.split(".");
+            const delta = String(a[key] || "").localeCompare(
+              String(b[key] || ""),
+            );
+            if (delta) return direction === "desc" ? -delta : delta;
+          }
+          return 0;
+        });
+        rows = rows.slice(
+          0,
+          Number(url.searchParams.get("limit")) || rows.length,
+        );
+      }
       return fulfill(
         req.headers().accept?.includes("object+json") ? rows[0] || null : rows,
       );
