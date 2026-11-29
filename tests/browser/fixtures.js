@@ -71,6 +71,7 @@ export async function fixture(
       section_type: "main",
       sort_order: 10,
       updated_at: "2026-11-20T00:00:00Z",
+      word_count: 1234,
     },
   ];
   const tables = {
@@ -129,6 +130,30 @@ export async function fixture(
       if (url.pathname.includes("/rest/v1/rpc/")) {
         const name = url.pathname.split("/").at(-1);
         const payload = req.postDataJSON();
+        if (name === "get_story_published_word_counts") {
+          const totals = new Map();
+          for (const s of tables.sections) {
+            const c = tables.chapters.find((c) => c.id === s.chapter_id);
+            const v = tables.volumes.find((v) => v.id === c?.volume_id);
+            const w = tables.works.find((w) => w.id === v?.work_id);
+            if (
+              s.is_published &&
+              c?.status === "published" &&
+              v?.is_published &&
+              w?.is_published
+            )
+              totals.set(
+                w.id,
+                (totals.get(w.id) || 0) + (Number(s.word_count) || 0),
+              );
+          }
+          return fulfill(
+            [...totals].map(([work_id, total_words]) => ({
+              work_id,
+              total_words,
+            })),
+          );
+        }
         writes.push({ table: name, payload });
         if (name === "create_story_prologue") {
           let opening = volumes.find((v) => v.entry_type === "prologue");
@@ -192,6 +217,7 @@ export async function fixture(
               section_type: payload.new_type,
               sort_order: payload.new_order,
               updated_at: new Date().toISOString(),
+              word_count: Array.from(draft.content.replace(/\s/g, "")).length,
             });
           }
         }

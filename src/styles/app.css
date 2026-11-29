@@ -433,6 +433,23 @@ dialog::backdrop {
 .art-book-info {
   display: block;
 }
+.art-book-info p {
+  margin-bottom: 0.3cqw;
+}
+.art-word-count {
+  display: block;
+  margin-top: 0;
+  color: var(--muted);
+  font-size: max(12px, 0.88cqw);
+  line-height: 1.25;
+}
+@media (max-width: 900px) {
+  .art-word-count {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
 .art-heading {
   position: relative;
 }

@@ -34,6 +34,8 @@ export function createData(db, session) {
       return p;
     },
     works: () => ordered("works"),
+    publishedWordCounts: () =>
+      db.rpc("get_story_published_word_counts").then(check),
     volumes: (id) => ordered("volumes", "work_id", id),
     chapters: (id) => ordered("chapters", "volume_id", id),
     sections: (id) => ordered("sections", "chapter_id", id),
