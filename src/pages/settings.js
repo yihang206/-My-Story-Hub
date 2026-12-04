@@ -1,3 +1,4 @@
+import { uiText } from "../core/language.js";
 import { accessPanel } from "../components/access.js";
 import {
   escapeHtml as e,
@@ -100,7 +101,9 @@ export async function settings(ctx) {
           } catch (e) {
             showToast(e.message);
             if (selector === "#password-form")
-              el.querySelector("#password-message").textContent = e.message;
+              el.querySelector("#password-message").textContent = uiText(
+                e.message,
+              );
           } finally {
             if (b.isConnected) b.disabled = false;
           }

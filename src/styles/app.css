@@ -777,6 +777,57 @@ body[data-mode="reader"] {
   background: var(--reader-paper, #faf6ef);
   border-bottom: 1px solid var(--line);
 }
+.language-switcher {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 5px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--reader-paper, #faf6ef);
+}
+.language-switcher button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px;
+  border: 0;
+  font: 14px var(--sans);
+  background: transparent;
+}
+.language-switcher button[aria-pressed="true"] {
+  color: var(--ink);
+  background: #b27d5515;
+}
+.language-switcher.in-toolbar {
+  position: static;
+  flex: 0 0 auto;
+}
+body[data-language-switching="true"] #page {
+  visibility: hidden;
+}
+@media (min-width: 901px) {
+  body[data-language="en"] .art-hero h2 {
+    font-size: 2.08cqw;
+    line-height: 1.3;
+  }
+}
+@media (max-width: 900px) {
+  .language-switcher.in-header {
+    position: static;
+    margin: 0 0 14px;
+  }
+}
+body[data-language="en"] .art-subtitle {
+  letter-spacing: 0;
+}
+body[data-language="en"] .english-empty p {
+  line-height: 1.8;
+}
 .reader-toolbar > span {
   flex: 1;
   font-size: 14px;

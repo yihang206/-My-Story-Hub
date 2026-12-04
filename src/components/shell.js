@@ -1,3 +1,4 @@
+import { localizeMarkup, getLanguage, uiText } from "../core/language.js";
 export const icons = {
   home: '<path d="M3 11 12 3l9 8M6 10v11h4v-7h4v7h4V10"/>',
   book: '<path d="M12 5v16M12 5C8 2 4 3 2 5v14c4-2 7-1 10 2 3-3 6-4 10-2V5c-2-2-6-3-10 0Z"/>',
@@ -9,7 +10,9 @@ export const icons = {
 export const icon = (name) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">${icons[name] || icons.book}</svg>`;
 export function mountShell(root, session, frame) {
-  root.innerHTML = `<div id="shell" data-view="home"><div class="art-stage" aria-hidden="true"></div><header class="art-top"><div class="art-meta"><span>VOL. 01</span><span>故事 · 创作 · 阅读</span><span>SINCE 2026</span></div><div class="art-brand"><h1>Story Hub</h1><p class="art-subtitle">私人小说创作与阅读空间</p></div><nav class="art-nav" aria-label="主导航">${navigation(session)}</nav></header><div id="route-status" role="status" aria-live="polite" hidden></div><div id="reader-preview-banner" hidden><span>读者视角预览 · 只读 · 所有已发布作品</span><button data-action="reader-preview">退出预览</button></div><main id="page" tabindex="-1"></main><div class="art-mobile-art" aria-hidden="true"></div></div>`;
+  root.innerHTML = localizeMarkup(
+    `<div id="shell" data-view="home"><div class="art-stage" aria-hidden="true"></div><header class="art-top"><div class="art-meta"><span>VOL. 01</span><span>故事 · 创作 · 阅读</span><span>SINCE 2026</span></div><div class="art-brand"><h1>Story Hub</h1><p class="art-subtitle">私人小说创作与阅读空间</p></div><nav class="art-nav" aria-label="主导航">${navigation(session)}</nav></header><div id="route-status" role="status" aria-live="polite" hidden></div><div id="reader-preview-banner" hidden><span>读者视角预览 · 只读 · 所有已发布作品</span><button data-action="reader-preview">退出预览</button></div><main id="page" tabindex="-1"></main><div class="art-mobile-art" aria-hidden="true"></div></div>`,
+  );
   document
     .querySelector("#shell")
     .style.setProperty("--art", `url("${frame}")`);
@@ -21,9 +24,19 @@ function navigation(session) {
 }
 export function syncNavigation(session) {
   const nav = document.querySelector(".art-nav");
-  const mode = session.preview ? "preview" : session.profile.role;
+  nav.setAttribute("aria-label", uiText("主导航"));
+  document.querySelector(".art-meta > span:nth-child(2)").textContent =
+    uiText("故事 · 创作 · 阅读");
+  document.querySelector(".art-subtitle").textContent =
+    uiText("私人小说创作与阅读空间");
+  document.querySelector("#reader-preview-banner > span").textContent = uiText(
+    "读者视角预览 · 只读 · 所有已发布作品",
+  );
+  document.querySelector("#reader-preview-banner > button").textContent =
+    uiText("退出预览");
+  const mode = `${session.preview ? "preview" : session.profile.role}:${getLanguage()}`;
   if (nav.dataset.mode !== mode) {
-    nav.innerHTML = navigation(session);
+    nav.innerHTML = localizeMarkup(navigation(session));
     nav.dataset.mode = mode;
   }
   document.querySelector("#reader-preview-banner").hidden = !session.preview;

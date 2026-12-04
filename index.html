@@ -5,18 +5,33 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="theme-color" content="#f9eee8" />
+    <script>
+      try {
+        if (localStorage.getItem("story-hub.language") === "en")
+          document.documentElement.lang = "en";
+      } catch {}
+    </script>
+    <style>
+      html[lang="en"] [data-boot-language="zh"],
+      html:not([lang="en"]) [data-boot-language="en"] {
+        display: none;
+      }
+    </style>
     <title>My Story Hub · 如我所书</title>
-    <link rel="stylesheet" href="./app.css?v=a2c884f07c23" />
+    <link rel="stylesheet" href="./app.css?v=23307d44dc16" />
   </head>
   <body>
     <div id="root">
-      <main class="boot" role="status">正在打开藏书馆……</main>
+      <main class="boot" role="status">
+        <span data-boot-language="zh">正在打开藏书馆……</span
+        ><span data-boot-language="en">Opening your library…</span>
+      </main>
     </div>
     <div id="toast" role="status" aria-live="polite" hidden></div>
     <dialog id="dialog">
       <button id="dialog-close" aria-label="关闭对话框">关闭</button>
       <div id="dialog-body"></div>
     </dialog>
-    <script type="module" src="./app.js?v=a2c884f07c23"></script>
+    <script type="module" src="./app.js?v=23307d44dc16"></script>
   </body>
 </html>

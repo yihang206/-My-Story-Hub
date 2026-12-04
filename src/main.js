@@ -1,3 +1,11 @@
+import {
+  getLanguage,
+  setLanguage,
+  uiText,
+  localizeMarkup,
+  mountLanguageSwitcher,
+} from "./core/language.js";
+import { englishEdition } from "./pages/english-edition.js";
 import { browserLoginPreferences } from "./core/login-preferences.js";
 import { createClient } from "@supabase/supabase-js";
 import { config } from "./config.js";
@@ -69,7 +77,7 @@ const ctx = {
     }
   },
   dialog: (html) => {
-    document.querySelector("#dialog-body").innerHTML = html;
+    document.querySelector("#dialog-body").innerHTML = localizeMarkup(html);
     const dialog = document.querySelector("#dialog");
     if (!dialog.open) dialog.showModal();
   },
@@ -144,13 +152,16 @@ function login(message = "") {
   document.body.dataset.mode = "login";
   document.body.dataset.theme = "paper";
   const pref = loginPreferences.get();
-  root.innerHTML = `<main class="login-screen"><section class="login-card"><div class="ornament" aria-hidden="true">✧</div><p class="eyebrow">PRIVATE LIBRARY · SINCE 2026</p><h1>Story Hub</h1><p>私人创作与阅读空间</p><div class="gold-divider"></div><p class="login-quote">让故事，以另一种方式延续。</p><form id="login-form"><label for="email">邮箱</label><input id="email" value="${e(pref.email)}" type="email" autocomplete="username" required placeholder="请输入受邀邮箱"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码"><div class="login-options"><label class="check-label"><input id="remember-account" type="checkbox" ${pref.rememberAccount ? "checked" : ""}>记住账号</label><label class="check-label"><input id="auto-login" type="checkbox" ${pref.autoLogin ? "checked" : ""}>自动登录</label></div><p class="muted login-help">自动登录适合自己的设备；不会保存你的密码。</p><button class="primary" type="submit">打开藏书馆</button><p id="login-message" role="status" aria-live="polite">${e(message)}</p></form><p class="muted">仅向受邀好友开放 · 不提供公开注册</p></section></main>`;
+  root.innerHTML = localizeMarkup(
+    `<main class="login-screen"><section class="login-card"><div class="ornament" aria-hidden="true">✧</div><p class="eyebrow">PRIVATE LIBRARY · SINCE 2026</p><h1>Story Hub</h1><p>私人创作与阅读空间</p><div class="gold-divider"></div><p class="login-quote">让故事，以另一种方式延续。</p><form id="login-form"><label for="email">邮箱</label><input id="email" value="${e(pref.email)}" type="email" autocomplete="username" required placeholder="请输入受邀邮箱"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码"><div class="login-options"><label class="check-label"><input id="remember-account" type="checkbox" ${pref.rememberAccount ? "checked" : ""}>记住账号</label><label class="check-label"><input id="auto-login" type="checkbox" ${pref.autoLogin ? "checked" : ""}>自动登录</label></div><p class="muted login-help">自动登录适合自己的设备；不会保存你的密码。</p><button class="primary" type="submit">打开藏书馆</button><p id="login-message" role="status" aria-live="polite">${e(message)}</p></form><p class="muted">仅向受邀好友开放 · 不提供公开注册</p></section></main>`,
+  );
+  mountLanguageSwitcher();
   root.querySelector("#login-form").onsubmit = async (event) => {
     event.preventDefault();
     const button = event.target.querySelector("button");
     const status = root.querySelector("#login-message");
     button.disabled = true;
-    status.textContent = "正在验证账号……";
+    status.textContent = uiText("正在验证账号……");
     try {
       loginPreferences.save({
         rememberAccount: root.querySelector("#remember-account").checked,
@@ -166,7 +177,8 @@ function login(message = "") {
       root.querySelector("#password").value = "";
       await initialize(user);
     } catch (error) {
-      if (status.isConnected) status.textContent = `登录失败：${error.message}`;
+      if (status.isConnected)
+        status.textContent = uiText(`登录失败：${error.message}`);
       else login(error.message);
     } finally {
       if (button.isConnected) button.disabled = false;
@@ -182,7 +194,7 @@ async function initialize(user) {
     if (generation !== authGeneration) return;
     session.profile = profile;
     const message = root.querySelector("#login-message");
-    if (message) message.textContent = "正在展开书卷与私人素材……";
+    if (message) message.textContent = uiText("正在展开书卷与私人素材……");
     const [frame, prefs] = await Promise.all([
       assets.get("story-frame.webp"),
       data.preferences(),
@@ -191,6 +203,7 @@ async function initialize(user) {
     session.preferences = normalizePreferences(prefs || {});
     document.body.dataset.mode = "app";
     mountShell(root, session, frame);
+    mountLanguageSwitcher();
     await renderRoute();
   } catch (error) {
     if (generation === authGeneration) {
@@ -263,7 +276,7 @@ async function renderRoute() {
     return;
   }
   const status = document.querySelector("#route-status");
-  status.textContent = "正在展开故事……";
+  status.textContent = uiText("正在展开故事……");
   status.hidden = false;
   try {
     await ctx.flushDraft();
@@ -274,10 +287,29 @@ async function renderRoute() {
     if (profile.role !== "admin") session.preview = false;
     if (["studio", "insights"].includes(view)) data.admin();
     let result;
-    if (view === "home" || view === "library")
+    if (
+      getLanguage() === "en" &&
+      [
+        "home",
+        "library",
+        "directory",
+        "reader",
+        "studio",
+        "history",
+        "insights",
+      ].includes(view)
+    )
+      result = await englishEdition(ctx, view, id);
+    else if (view === "home" || view === "library")
       result = await collection(ctx, view);
     else if (view === "directory" && id) result = await directory(ctx, id);
-    else if (view === "reader" && id) result = await reader(ctx, id, sectionId);
+    else if (view === "reader" && id)
+      result = await reader(
+        ctx,
+        id,
+        sectionId,
+        !!ctx.resumeAfterLanguageSwitch,
+      );
     else if (view === "studio") result = await studio(ctx, id, sectionId);
     else if (view === "history") result = await history(ctx);
     else if (view === "insights") result = await insights(ctx);
@@ -296,7 +328,8 @@ async function renderRoute() {
     shell.dataset.view = view;
     document.body.dataset.mode = view === "reader" ? "reader" : "app";
     document.body.dataset.theme = "paper";
-    page.innerHTML = result.html;
+    page.innerHTML = localizeMarkup(result.html);
+    mountLanguageSwitcher();
     currentRoute = route;
     root.querySelectorAll(".art-nav [data-route]").forEach((b) => {
       if (b.dataset.route === view) b.setAttribute("aria-current", "page");
@@ -307,6 +340,7 @@ async function renderRoute() {
     cleanup = result.mount?.(page) || null;
     status.hidden = true;
     page.focus({ preventScroll: true });
+    return true;
   } catch (error) {
     if (!valid()) return;
     // Failed draft saves keep the current editor and block navigation.
@@ -316,12 +350,15 @@ async function renderRoute() {
       showToast(error.message);
       return;
     }
-    status.innerHTML = `<span>${e(error.message || "页面暂时无法加载")}</span> <button data-action="retry">重试</button>`;
+    status.innerHTML = localizeMarkup(
+      `<span>${e(error.message || "页面暂时无法加载")}</span> <button data-action="retry">重试</button>`,
+    );
     // The persistent shell and last good page remain visible on failure.
     if (/停用|尚未获得/.test(error.message)) {
       await clearSession();
       login(error.message);
     }
+    return false;
   }
 }
 function workDialog(work) {
@@ -358,6 +395,58 @@ function workDialog(work) {
     }
   };
 }
+let switchingLanguage = false;
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest?.("[data-language]");
+  if (!button || switchingLanguage || button.dataset.language === getLanguage())
+    return;
+  event.preventDefault();
+  switchingLanguage = true;
+  const previousLanguage = getLanguage();
+  try {
+    await ctx.flushDraft();
+    latest.cancel();
+    closeFootnotes();
+    document.querySelector("#dialog").close();
+    ctx.resumeAfterLanguageSwitch =
+      getLanguage() === "en" && button.dataset.language === "zh";
+    setLanguage(button.dataset.language);
+    document.body.dataset.languageSwitching = "true";
+    mountLanguageSwitcher();
+    if (document.querySelector("#shell")) {
+      syncNavigation(session);
+      const rendered = await renderRoute();
+      if (rendered === false && document.querySelector("#shell")) {
+        setLanguage(previousLanguage);
+        syncNavigation(session);
+        mountLanguageSwitcher();
+      }
+    } else {
+      const values = {};
+      for (const id of [
+        "email",
+        "password",
+        "remember-account",
+        "auto-login",
+      ]) {
+        const input = root.querySelector("#" + id);
+        if (input) values[id] = { value: input.value, checked: input.checked };
+      }
+      login();
+      for (const [id, state] of Object.entries(values)) {
+        const input = root.querySelector("#" + id);
+        input.value = state.value;
+        input.checked = state.checked;
+      }
+    }
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    delete document.body.dataset.languageSwitching;
+    ctx.resumeAfterLanguageSwitch = false;
+    switchingLanguage = false;
+  }
+});
 root.addEventListener("click", (event) => {
   const target = event.target.closest("[data-route],[data-action]");
   if (!target || target.disabled) return;
@@ -404,7 +493,8 @@ db.auth.onAuthStateChange((event) => {
     }, 0);
   }
 });
-root.innerHTML = '<main class="boot" role="status">正在恢复登录……</main>';
+root.innerHTML = `<main class="boot" role="status">${uiText("正在恢复登录……")}</main>`;
+mountLanguageSwitcher();
 try {
   const auth = check(await db.auth.getSession());
   if (auth.session?.user) await initialize(auth.session.user);

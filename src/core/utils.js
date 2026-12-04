@@ -1,3 +1,4 @@
+import { getLanguage, uiText } from "./language.js";
 import { parseFootnotes } from "./footnotes.js";
 
 export const escapeHtml = (v) =>
@@ -14,9 +15,13 @@ export const check = (r) => {
 };
 export const date = (v) =>
   v
-    ? new Date(v).toLocaleDateString("zh-CN", { timeZone: "Asia/Shanghai" })
-    : "暂无记录";
-export const duration = (s) => `${Math.floor((Number(s) || 0) / 60)} 分钟`;
+    ? new Date(v).toLocaleDateString(
+        getLanguage() === "en" ? "en-GB" : "zh-CN",
+        { timeZone: "Asia/Shanghai" },
+      )
+    : uiText("暂无记录");
+export const duration = (s) =>
+  uiText(`${Math.floor((Number(s) || 0) / 60)} 分钟`);
 export const uid = (v) => encodeURIComponent(v);
 export function textMarkup(s, namespace = "text") {
   const { body, definitions } = parseFootnotes(s);
@@ -59,7 +64,7 @@ export function textMarkup(s, namespace = "text") {
 }
 export function showToast(message) {
   const el = document.querySelector("#toast");
-  el.textContent = message;
+  el.textContent = uiText(message);
   el.hidden = false;
   clearTimeout(showToast.timer);
   showToast.timer = setTimeout(() => (el.hidden = true), 5000);

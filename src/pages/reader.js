@@ -11,7 +11,12 @@ import {
 import { preferenceFields, bindPreferences } from "./settings.js";
 import { ReadingTracker } from "../core/reading.js";
 import { config } from "../config.js";
-export async function reader(ctx, id, targetSection) {
+export async function reader(
+  ctx,
+  id,
+  targetSection,
+  resumeAfterLanguageSwitch = false,
+) {
   const [chapter, sections, progress] = await Promise.all([
     ctx.data.one("chapters", id),
     ctx.data.sections(id),
@@ -151,7 +156,11 @@ export async function reader(ctx, id, targetSection) {
       };
       const restore = requestAnimationFrame(() => {
         const section = [...el.querySelectorAll("[data-section]")].find(
-          (s) => s.dataset.section === (targetSection || saved?.section_id),
+          (s) =>
+            s.dataset.section ===
+            (resumeAfterLanguageSwitch
+              ? saved?.section_id || targetSection
+              : targetSection || saved?.section_id),
         );
         const nodes = section?.querySelectorAll("[data-paragraph]");
         const index = Number(saved?.paragraph_index);
@@ -168,7 +177,7 @@ export async function reader(ctx, id, targetSection) {
         );
         window.scrollTo(
           0,
-          targetSection && section
+          targetSection && section && !resumeAfterLanguageSwitch
             ? section.getBoundingClientRect().top + scrollY - toolbar - 24
             : target
               ? target.getBoundingClientRect().top + scrollY - toolbar - 24
